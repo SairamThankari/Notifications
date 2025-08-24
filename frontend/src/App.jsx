@@ -9,6 +9,7 @@ function App() {
   const [type, setType] = useState('like')
   const [targetUserId, setTargetUserId] = useState('userB')
   const [sourceUserId, setSourceUserId] = useState('userA')
+  const [successMessage, setSuccessMessage] = useState('')
 
   const api = useMemo(() => ({
     async fetchNotifications(u) {
@@ -24,6 +25,7 @@ function App() {
         body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error('Failed to enqueue event')
+      setSuccessMessage('Event sent successfully!')
       return res.json()
     },
     async markAllRead(u) {
@@ -31,6 +33,7 @@ function App() {
         method: 'POST'
       })
       if (!res.ok) throw new Error('Failed to mark read')
+      setSuccessMessage('All notifications marked as read!')
       return res.json()
     }
   }), [])
@@ -53,7 +56,11 @@ function App() {
 
   const submitEvent = async (e) => {
     e.preventDefault()
-    await api.enqueueEvent({ type, sourceUserId, targetUserId })
+    try {
+      await api.enqueueEvent({ type, sourceUserId, targetUserId })
+    } catch (error) {
+      setSuccessMessage('Failed to send event.')
+    }
   }
 
   return (
@@ -104,6 +111,7 @@ function App() {
           </ul>
         </div>
       </div>
+      {successMessage && <div className="success-message">{successMessage}</div>}
     </div>
   )
 }
